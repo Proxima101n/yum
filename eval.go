@@ -25,11 +25,12 @@ type Function struct {
 
 type Env struct {
 	vars   map[string]Value
+	types  map[string]string
 	parent *Env
 }
 
 func NewEnv(parent *Env) *Env {
-	return &Env{vars: map[string]Value{}, parent: parent}
+	return &Env{vars: map[string]Value{}, types: map[string]string{}, parent: parent}
 }
 
 func (e *Env) Get(name string) (Value, bool) {
@@ -39,6 +40,19 @@ func (e *Env) Get(name string) (Value, bool) {
 		}
 	}
 	return nil, false
+}
+
+// TypeOf reports the declared type of a variable, if it has one. It stops at
+// the scope that owns the variable, so an inner untyped variable can shadow an
+// outer typed one.
+func (e *Env) TypeOf(name string) (string, bool) {
+	for c := e; c != nil; c = c.parent {
+		if _, ok := c.vars[name]; ok {
+			t, ok := c.types[name]
+			return t, ok
+		}
+	}
+	return "", false
 }
 
 func (e *Env) Set(name string, v Value) {
@@ -53,6 +67,12 @@ func (e *Env) Set(name string, v Value) {
 
 func (e *Env) Define(name string, v Value) {
 	e.vars[name] = v
+	delete(e.types, name)
+}
+
+func (e *Env) DefineTyped(name, typ string, v Value) {
+	e.vars[name] = v
+	e.types[name] = typ
 }
 
 type Interp struct {
@@ -106,7 +126,26 @@ func (in *Interp) exec(n Node, env *Env) error {
 		if err != nil {
 			return err
 		}
+		if typ, ok := env.TypeOf(node.Name); ok {
+			if err := checkDeclaredType(typ, v, node.Name, node.Line); err != nil {
+				return err
+			}
+		}
 		env.Set(node.Name, v)
+		return nil
+
+	case *DeclareNode:
+		if err := in.tick(node.Line); err != nil {
+			return err
+		}
+		v, err := in.evalExpr(node.Value, env, node.Line)
+		if err != nil {
+			return err
+		}
+		if err := checkDeclaredType(node.Type, v, node.Name, node.Line); err != nil {
+			return err
+		}
+		env.DefineTyped(node.Name, node.Type, v)
 		return nil
 
 	case *ExprStmt:
@@ -831,6 +870,47 @@ func typeName(v Value) string {
 		return "function"
 	}
 	return "value"
+}
+
+// checkDeclaredType enforces the optional type on a `make ...` declaration.
+// Untyped variables still change type freely.
+func checkDeclaredType(typ string, v Value, name string, line int) error {
+	ok := false
+	switch typ {
+	case "number":
+		switch v.(type) {
+		case int64, float64:
+			ok = true
+		}
+	case "text":
+		_, ok = v.(string)
+	case "boolean":
+		_, ok = v.(bool)
+	case "list":
+		_, ok = v.(*List)
+	}
+	if ok {
+		return nil
+	}
+	return newErr(line, "$%s is a %s variable, so it cannot hold %s", name, typ, valueNoun(v))
+}
+
+func valueNoun(v Value) string {
+	switch v.(type) {
+	case nil:
+		return "nothing"
+	case bool:
+		return "a boolean"
+	case int64, float64:
+		return "a number"
+	case string:
+		return "text"
+	case *List:
+		return "a list"
+	case *Function:
+		return "a function"
+	}
+	return "that value"
 }
 
 func formatValue(v Value, nested bool) string {

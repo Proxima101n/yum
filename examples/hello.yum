@@ -12,7 +12,7 @@ for each $person in $people:
 • say(greet($person)).
 
 $numbers = [3, 5, 7].
-$count = length of $numbers.
+make a number called $count set to length of $numbers.
 $second = item 2 of $numbers.
 say("length: $count").
 say("second: $second").

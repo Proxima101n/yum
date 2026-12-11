@@ -365,6 +365,11 @@ func parseSimpleStmt(toks []Token, line int) (Node, error) {
 
 	if toks[0].Kind == NAME {
 		switch toks[0].Text {
+		case "make":
+			// `make(...)` can still be an ordinary call.
+			if !(len(toks) > 1 && toks[1].Kind == LPAREN) {
+				return parseDeclaration(toks, line)
+			}
 		case "add":
 			// `add(...)` is a normal call; `add $x to $list` mutates a list.
 			if !(len(toks) > 1 && toks[1].Kind == LPAREN) {
@@ -409,6 +414,91 @@ func parseSimpleStmt(toks []Token, line int) (Node, error) {
 		return nil, err
 	}
 	return &ExprStmt{X: e, Line: line}, nil
+}
+
+// declarationTypes maps the English type words to the runtime checks they
+// enforce. `string` is accepted as a synonym for `text`.
+var declarationTypes = map[string]string{
+	"number":  "number",
+	"text":    "text",
+	"string":  "text",
+	"boolean": "boolean",
+	"list":    "list",
+}
+
+// parseDeclaration parses the optional explicit form:
+//
+//	make a number called $count set to 0.
+//	make a text variable named $name which has "Ada".
+func parseDeclaration(toks []Token, line int) (Node, error) {
+	i := 1
+
+	if i < len(toks) && toks[i].Kind == NAME && toks[i].Text == "function" {
+		return nil, newErr(line, "expected `make function name(...):` (a function definition needs a colon and a block)")
+	}
+
+	for i < len(toks) && toks[i].Kind == NAME &&
+		(toks[i].Text == "a" || toks[i].Text == "an" || toks[i].Text == "the") {
+		i++
+	}
+	if i >= len(toks) || toks[i].Kind != NAME {
+		return nil, newErr(line, "expected a type after `make` (number, text, boolean, or list)")
+	}
+
+	word := toks[i].Text
+	if word == "whole" && i+1 < len(toks) && toks[i+1].Kind == NAME && toks[i+1].Text == "number" {
+		return nil, newErr(line, "Yum has one number type, so use `number` instead of `whole number`")
+	}
+	typ, ok := declarationTypes[word]
+	if !ok {
+		switch word {
+		case "int", "integer", "float", "double", "decimal":
+			return nil, newErr(line, "Yum has one number type, so use `number` instead of `%s`", word)
+		}
+		return nil, newErr(line, "unknown type %q (use number, text, boolean, or list)", word)
+	}
+	i++
+
+	if i < len(toks) && toks[i].Kind == NAME && toks[i].Text == "variable" {
+		i++
+	}
+	if i >= len(toks) || toks[i].Kind != NAME || (toks[i].Text != "called" && toks[i].Text != "named") {
+		return nil, newErr(line, "expected `called` or `named` after the type")
+	}
+	i++
+	if i >= len(toks) || toks[i].Kind != VAR {
+		return nil, newErr(line, "expected a variable name like $count")
+	}
+	name := toks[i].Text
+	i++
+
+	if i >= len(toks) || toks[i].Kind != NAME {
+		return nil, newErr(line, "expected `set to` after $%s", name)
+	}
+	switch toks[i].Text {
+	case "set":
+		i++
+		if i >= len(toks) || toks[i].Kind != NAME || toks[i].Text != "to" {
+			return nil, newErr(line, "expected `to` after `set`")
+		}
+		i++
+	case "with":
+		i++
+	case "which", "that":
+		i++
+		if i >= len(toks) || toks[i].Kind != NAME || toks[i].Text != "has" {
+			return nil, newErr(line, "expected `has` after `%s`", toks[i-1].Text)
+		}
+		i++
+	default:
+		return nil, newErr(line, "expected `set to` after $%s", name)
+	}
+
+	val, err := parseExprTokens(toks[i:], line)
+	if err != nil {
+		return nil, err
+	}
+	return &DeclareNode{Name: name, Type: typ, Value: val, Line: line}, nil
 }
 
 func parseListMutation(toks []Token, line int, word, prep string) (Node, error) {

@@ -1,6 +1,9 @@
 package yum
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestPrograms(t *testing.T) {
 	cases := []struct {
@@ -48,6 +51,56 @@ func TestPrograms(t *testing.T) {
 			name: "filler words",
 			src:  "$n = 2.\nwhile the $n is more than 0:\n• say($n),\n• $n = $n - 1.",
 			want: "2\n1",
+		},
+		{
+			name: "typed number declaration",
+			src:  "make a number called $price set to 1.99.\nsay($price).",
+			want: "1.99",
+		},
+		{
+			name: "typed text declaration",
+			src:  "make a text called $name set to \"Ada\".\nsay(\"Hi $name.\").",
+			want: "Hi Ada.",
+		},
+		{
+			name: "typed boolean and list declarations",
+			src:  "make a boolean called $ready set to true.\nmake a list called $items set to [1, 2].\nsay($ready).\nsay(length of $items).",
+			want: "true\n2",
+		},
+		{
+			name: "typed declaration keeps its type",
+			src:  "make a number called $n set to 1.\n$n = 2.5.\nsay($n).",
+			want: "2.5",
+		},
+		{
+			name: "declaration synonyms",
+			src:  "make a text variable named $who which has \"Ada\".\nsay($who).",
+			want: "Ada",
+		},
+		{
+			name: "make can still be a function name",
+			src:  "make function make($x):\n• give $x back.\nsay(make(4)).",
+			want: "4",
+		},
+		{
+			name: "typed variable can be shadowed",
+			src:  "make a number called $n set to 1.\nmake function f($n):\n• $n = \"text\".\n• give $n back.\nsay(f(\"ok\")).",
+			want: "text",
+		},
+		{
+			name:    "typed declaration rejects wrong value",
+			src:     "make a number called $n set to \"nope\".",
+			wantErr: true,
+		},
+		{
+			name:    "typed variable rejects wrong assignment",
+			src:     "make a number called $n set to 1.\n$n = \"nope\".\nsay($n).",
+			wantErr: true,
+		},
+		{
+			name:    "decimal rejected",
+			src:     "make a decimal called $n set to 1.5.",
+			wantErr: true,
 		},
 		{
 			name: "for each",
@@ -215,6 +268,42 @@ func TestPrograms(t *testing.T) {
 			}
 			if res.Output != tc.want {
 				t.Fatalf("output = %q, want %q", res.Output, tc.want)
+			}
+		})
+	}
+}
+
+func TestDeclarationErrors(t *testing.T) {
+	cases := []struct {
+		name string
+		src  string
+		want string
+	}{
+		{
+			name: "wrong initial value",
+			src:  "make a number called $n set to \"nope\".",
+			want: "$n is a number variable, so it cannot hold text",
+		},
+		{
+			name: "wrong assignment",
+			src:  "make a number called $n set to 1.\n$n = \"nope\".",
+			want: "$n is a number variable, so it cannot hold text",
+		},
+		{
+			name: "decimal points at number",
+			src:  "make a decimal called $n set to 1.5.",
+			want: "use `number` instead of `decimal`",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			res := Run(tc.src)
+			if len(res.Errors) == 0 {
+				t.Fatalf("expected an error, got output %q", res.Output)
+			}
+			if !strings.Contains(res.Errors[0].Msg, tc.want) {
+				t.Fatalf("error = %q, want it to contain %q", res.Errors[0].Msg, tc.want)
 			}
 		})
 	}

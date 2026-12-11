@@ -87,6 +87,18 @@ type AssignNode struct {
 
 func (*AssignNode) node() {}
 
+// DeclareNode is the optional, explicit form:
+//
+//	make a number called $count set to 0.
+type DeclareNode struct {
+	Name  string
+	Type  string
+	Value Expr
+	Line  int
+}
+
+func (*DeclareNode) node() {}
+
 type ExprStmt struct {
 	X    Expr
 	Line int

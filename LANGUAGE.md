@@ -55,7 +55,7 @@ $name = "Bob".
 say($name).
 ```
 
-Assigning creates the variable; there is no separate declaration.
+Assigning creates the variable; there is no separate declaration required.
 
 An assignment updates the nearest existing variable with that name, walking out
 through enclosing scopes. If none exists, it creates the variable in the current
@@ -73,6 +73,31 @@ say($count).        # 1
 
 To keep a function's work local, use a name that does not already exist
 outside it.
+
+If you want to say what a variable holds, use the optional explicit form:
+
+```
+make a number called $price set to 1.99.
+make a text called $name set to "Ada".
+make a boolean called $ready set to true.
+make a list called $items set to [1, 2, 3].
+```
+
+The declaration checks the first value, and keeps checking on every later
+assignment:
+
+```
+make a number called $count set to 0.
+$count = $count + 1.        # fine
+$count = "many".            # error: $count is a number variable
+```
+
+`make a number variable named $count which has 0.` says the same thing, and
+`with` works in place of `set to`. The types are `number`, `text`, `boolean`,
+and `list`; `string` is accepted as a synonym for `text`.
+
+Yum has one number type. `int`, `float`, and `decimal` are rejected with a hint
+to use `number`, because a number can hold a whole value or a fractional one.
 
 ## Values
 

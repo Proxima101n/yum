@@ -7,7 +7,8 @@
   const CONTROL = new Set([
     "make", "function", "give", "back", "if", "otherwise", "while", "for",
     "each", "repeat", "times", "stop", "skip", "and", "or", "not", "true",
-    "false", "nothing", "in", "from", "to",
+    "false", "nothing", "in", "from", "to", "number", "text", "string",
+    "boolean", "list",
   ]);
 
   const BUILTIN = new Set([
@@ -17,7 +18,7 @@
   const WORD = new Set([
     "is", "same", "as", "literally", "more", "less", "at", "least", "most",
     "bigger", "smaller", "than", "with", "of", "the", "a", "an", "it", "its",
-    "this", "that",
+    "this", "that", "called", "named", "variable", "set", "has",
   ]);
 
   function esc(text) {

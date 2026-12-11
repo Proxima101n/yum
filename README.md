@@ -171,6 +171,8 @@ Run `go test -bench BenchmarkLoop -benchmem` to reproduce the interpreter side.
 
 ## v1 scope
 
+- Variables are created by assignment. `make a number called $count set to 0.`
+  is an optional typed declaration; the type is checked on every assignment.
 - Lists are mutable and reference-typed; `add`, `remove`, `length of`,
   `item N of`, `first` / `last item of`, and `join ... with` are built in.
 - `ask(...)` reads a line (prompt dialog in the browser, stdin in the CLI).
