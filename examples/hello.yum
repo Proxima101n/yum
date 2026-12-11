@@ -1,0 +1,32 @@
+# hello.yum — a quick tour of Yum.
+
+make a function greet($name):
+• if $name is same as "Bob":
+•• give "Hey, Bob!" back.
+• otherwise:
+•• give "Hello, $name!" back.
+
+$people = ["Ann", "Bob", "Cy"].
+
+for each $person in $people:
+• say(greet($person)).
+
+$numbers = [3, 5, 7].
+$count = length of $numbers.
+$second = item 2 of $numbers.
+say("length: $count").
+say("second: $second").
+
+add 9 to $numbers.
+remove 5 from $numbers.
+say(join $numbers with " + ").
+
+$a = [1].
+$b = $a.
+add 2 to $a.
+say("aliases see the same list: $b").
+
+$total = 0.
+for $i from 1 to 5:
+• $total = $total + $i.
+say("total: $total").

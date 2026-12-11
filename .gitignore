@@ -1,0 +1,10 @@
+# Build outputs — regenerate with ./build.sh
+/yum
+/yum-serve
+/web/yum.wasm
+/web/wasm_exec.js
+/web/examples/
+
+# Editor/OS noise
+.DS_Store
+*.swp

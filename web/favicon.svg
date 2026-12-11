@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Yum">
+  <rect width="64" height="64" rx="14" fill="#17251b" />
+  <text x="28" y="47" text-anchor="middle" font-family="Archivo, system-ui, sans-serif" font-size="40" font-weight="700" fill="#f7fbef">Y</text>
+  <circle cx="47" cy="44" r="4.5" fill="#e85d2a" />
+</svg>
