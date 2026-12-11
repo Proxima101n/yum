@@ -8,3 +8,6 @@
 # Editor/OS noise
 .DS_Store
 *.swp
+
+# Release staging
+dist/

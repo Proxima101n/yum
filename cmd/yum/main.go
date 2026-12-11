@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"yum"
+	"github.com/Proxima101n/yum"
 )
 
 func main() {

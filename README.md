@@ -14,10 +14,11 @@ yum/
 ├── cmd/serve/        tiny static server for the playground
 ├── examples/         sample .yum programs
 ├── web/              landing page, editor UI, fonts, built yum.wasm
+├── AGENTS.md         install/run guide for AI coding agents
 ├── yum               built native binary
 ├── yum-serve         built dev server
 ├── build.sh          build everything
-├── install.sh        put `yum` on your PATH
+├── install.sh        install a release binary (or build from source)
 └── serve.sh          serve the site
 ```
 
@@ -49,6 +50,36 @@ narrow screens the editor becomes a Code/Output tab pair instead of two panes.
 `serve.sh` uses the tiny Go server in `cmd/serve`, which sets the correct WASM
 MIME type and enables `SharedArrayBuffer` for interactive `ask()`.
 
+## Install
+
+Prebuilt binaries are published for Linux and macOS on amd64 and arm64:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Proxima101n/yum/main/install.sh | bash
+```
+
+The installer downloads the matching release, verifies its checksum, and puts
+`yum` in `$PREFIX/bin`, `/usr/local/bin`, or `~/.local/bin`. Override the
+location with `YUM_INSTALL_DIR` and pin a release with `YUM_VERSION`:
+
+```bash
+YUM_VERSION=v1.1.0 YUM_INSTALL_DIR="$HOME/bin" \
+  curl -fsSL https://raw.githubusercontent.com/Proxima101n/yum/main/install.sh | bash
+```
+
+With Go 1.21 or newer:
+
+```bash
+go install github.com/Proxima101n/yum/cmd/yum@latest
+```
+
+If no prebuilt binary exists for your platform, `install.sh` falls back to
+building from source with Go. Windows users can download
+`yum-windows-amd64.exe` from the [releases page](https://github.com/Proxima101n/yum/releases).
+
+`AGENTS.md` is a complete install-and-use guide for AI coding agents, with the
+language rules, non-interactive usage, and common mistakes.
+
 ## Quick start (command line)
 
 ```bash
@@ -63,15 +94,13 @@ MIME type and enables `SharedArrayBuffer` for interactive `ask()`.
 ./yum --repl < script.yum          # REPL with piped input
 ```
 
-To make bare `yum` work from any directory:
+From a clone, `./install.sh` installs a standalone `yum` binary, downloading
+the matching release when one exists and building from source otherwise:
 
 ```bash
 ./install.sh
 export PATH="$PREFIX/bin:$PATH"    # only if the installer says so
 ```
-
-`install.sh` writes a launcher that points at this project, so rebuilding with
-`./build.sh` is enough — there is no stale copy to refresh.
 
 ## Test
 

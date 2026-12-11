@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"syscall/js"
 
-	"yum"
+	"github.com/Proxima101n/yum"
 )
 
 func main() {
