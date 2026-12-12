@@ -11,3 +11,6 @@
 
 # Release staging
 dist/
+
+# Wrangler local state
+.wrangler/

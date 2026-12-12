@@ -647,7 +647,7 @@ function createWorker() {
         handleAsk(message.prompt);
       } else if (!askWarned) {
         askWarned = true;
-        toast("Interactive input needs the bundled server, so start the site with ./serve.sh.");
+        toast("Interactive input needs a cross-origin isolated page; this host is not sending the required headers.");
       }
       return;
     }
